@@ -1,0 +1,91 @@
+from uuid import uuid4
+
+import pytest
+
+from app.models.user import User
+from app.services.user import register_user
+
+
+def _unique_email():
+    return f"user-{uuid4().hex}@example.com"
+
+
+def test_register_user_with_valid_details(db_session):
+    """Valid details produce a result and persist the registered user."""
+    name = "Parth"
+    email = _unique_email()
+
+    result = register_user(
+        name=name,
+        email=email,
+        password="StrongPass123",
+    )
+
+    assert result["name"] == name
+    assert result["email"] == email
+    assert db_session.query(User).filter_by(email=email).one()
+
+
+@pytest.mark.parametrize("name", [None, "", "   "])
+def test_register_user_rejects_missing_or_invalid_name(db_session, name):
+    """Missing, empty, or whitespace-only names are rejected."""
+    with pytest.raises(ValueError):
+        register_user(
+            name=name,
+            email=_unique_email(),
+            password="StrongPass123",
+        )
+
+
+@pytest.mark.parametrize("email", ["not-an-email", "user@"])
+def test_register_user_rejects_invalid_email(db_session, email):
+    """Malformed email addresses are rejected."""
+    with pytest.raises(ValueError):
+        register_user(
+            name="Parth",
+            email=email,
+            password="StrongPass123",
+        )
+
+
+def test_register_user_rejects_weak_password(db_session):
+    """A password that does not meet the strength rules is rejected."""
+    with pytest.raises(ValueError):
+        register_user(
+            name="Parth",
+            email=_unique_email(),
+            password="123",
+        )
+
+
+def test_register_user_rejects_duplicate_email(db_session):
+    """An email already registered cannot be registered a second time."""
+    email = _unique_email()
+    register_user(
+        name="Parth",
+        email=email,
+        password="StrongPass123",
+    )
+
+    with pytest.raises(ValueError):
+        register_user(
+            name="Another User",
+            email=email,
+            password="AnotherStrongPass123",
+        )
+
+
+def test_password_is_not_stored_in_plain_text(db_session):
+    """The persisted password value is a hash, not the submitted password."""
+    password = "StrongPass123"
+    email = _unique_email()
+    register_user(
+        name="Parth",
+        email=email,
+        password=password,
+    )
+
+    stored_user = db_session.query(User).filter_by(email=email).one()
+
+    assert stored_user.password_hash
+    assert stored_user.password_hash != password
