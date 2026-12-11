@@ -1,11 +1,12 @@
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 
 from app.core.database import SessionLocal
 from app.models.user import User
 
 
 class DuplicateEmailError(Exception):
+    """Raised when the database rejects a user with an already-used email."""
+
     pass
 
 

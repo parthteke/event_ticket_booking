@@ -9,6 +9,7 @@ from app.routes.users import router as users_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Create registered model tables before the application starts serving.
     Base.metadata.create_all(bind=engine)
     yield
 

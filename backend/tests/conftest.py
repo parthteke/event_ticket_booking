@@ -4,7 +4,6 @@ from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker
 
 from app.core.database import Base
-from app.models.user import User
 from app.repositories import user as user_repository
 
 
@@ -21,10 +20,12 @@ def db_session(tmp_path, monkeypatch):
         autocommit=False,
     )
     Base.metadata.create_all(bind=test_engine)
+    # Route repository writes to this test's isolated file-backed database.
     monkeypatch.setattr(user_repository, "SessionLocal", test_session_local)
 
-    with test_session_local() as session:
-        try:
-            yield session
-        finally:
-            test_engine.dispose()
+    session = test_session_local()
+    try:
+        yield session
+    finally:
+        session.close()
+        test_engine.dispose()

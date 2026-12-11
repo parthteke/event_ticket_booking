@@ -8,6 +8,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register(registration: UserRegistration) -> UserResponse:
+    """Create an account and return public user details without the password."""
     try:
         return register_user(
             name=registration.name,

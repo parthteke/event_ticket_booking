@@ -5,8 +5,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 
+# Use a persistent file by default; deployments can provide their own DATABASE_URL.
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./event_ticket_booking.db")
 engine_options = (
+    # SQLite connections may be used across FastAPI worker threads.
     {"connect_args": {"check_same_thread": False}}
     if DATABASE_URL.startswith("sqlite")
     else {}
