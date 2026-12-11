@@ -1,12 +1,16 @@
 from fastapi import APIRouter, HTTPException, status
 
 from app.schemas.user import UserRegistration, UserResponse
-from app.services.user import register_user
+from app.services.user import RegistrationError, register_user
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 def register(registration: UserRegistration) -> UserResponse:
     """Create an account and return public user details without the password."""
     try:
@@ -15,7 +19,7 @@ def register(registration: UserRegistration) -> UserResponse:
             email=registration.email,
             password=registration.password,
         )
-    except ValueError as error:
+    except RegistrationError as error:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),

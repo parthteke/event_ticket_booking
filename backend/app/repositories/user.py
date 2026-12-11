@@ -7,8 +7,6 @@ from app.models.user import User
 class DuplicateEmailError(Exception):
     """Raised when the database rejects a user with an already-used email."""
 
-    pass
-
 
 def email_exists(email: str) -> bool:
     with SessionLocal() as db:

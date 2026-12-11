@@ -1,9 +1,12 @@
 from uuid import uuid4
 
 import pytest
+from fastapi import HTTPException
 
 from app.models.user import User
-from app.services.user import register_user
+from app.routes import users
+from app.schemas.user import UserRegistration
+from app.services.user import RegistrationError, register_user
 
 
 def _unique_email():
@@ -89,3 +92,38 @@ def test_password_is_not_stored_in_plain_text(db_session):
 
     assert stored_user.password_hash
     assert stored_user.password_hash != password
+
+
+def test_register_route_maps_registration_errors_to_bad_request(monkeypatch):
+    def reject_registration(**kwargs):
+        raise RegistrationError("A valid email address is required.")
+
+    monkeypatch.setattr(users, "register_user", reject_registration)
+
+    with pytest.raises(HTTPException) as error:
+        users.register(
+            UserRegistration(
+                name="Parth",
+                email="user@example.com",
+                password="StrongPass123",
+            )
+        )
+
+    assert error.value.status_code == 400
+    assert error.value.detail == "A valid email address is required."
+
+
+def test_register_route_does_not_convert_unexpected_value_errors(monkeypatch):
+    def fail_unexpectedly(**kwargs):
+        raise ValueError("Unexpected service failure.")
+
+    monkeypatch.setattr(users, "register_user", fail_unexpectedly)
+
+    with pytest.raises(ValueError, match="Unexpected service failure."):
+        users.register(
+            UserRegistration(
+                name="Parth",
+                email="user@example.com",
+                password="StrongPass123",
+            )
+        )
