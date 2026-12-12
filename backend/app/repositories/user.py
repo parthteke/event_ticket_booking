@@ -10,12 +10,21 @@ class DuplicateEmailError(Exception):
 
 def _is_duplicate_email_error(error: IntegrityError) -> bool:
     original_error = error.orig
-    error_code = getattr(original_error, "args", (None,))[0]
+    error_arguments = getattr(original_error, "args", ())
+    error_code = error_arguments[0] if error_arguments else None
+    if error_code is None:
+        error_code = getattr(original_error, "sqlstate", None)
+    if error_code is None:
+        error_code = getattr(original_error, "pgcode", None)
+
     message = str(original_error).casefold()
-    # Translate only the email key violation, not unrelated integrity failures.
-    if error_code == 1062:
+    if str(error_code) == "1062":
         return "uq_users_email" in message
-    return "uq_users_email" in message or "users.email" in message
+    if str(error_code) == "23505":
+        return "uq_users_email" in message or "users.email" in message
+
+    # SQLite reports duplicate-key violations only in the exception text.
+    return "unique constraint failed: users.email" in message
 
 
 def create_user(db: Session, name: str, email: str, hashed_password: str) -> User:

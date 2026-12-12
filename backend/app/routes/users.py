@@ -17,7 +17,7 @@ def register(
     registration: UserRegistration,
     db: Session = Depends(get_db),
 ) -> UserResponse:
-    """Create an account and return public user details without the password."""
+    """Create an account and return only public user details."""
     try:
         return register_user(
             db=db,

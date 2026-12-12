@@ -8,10 +8,46 @@ from app.repositories.user import DuplicateEmailError, create_user
 _password_hasher = PasswordHash.recommended()
 _EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _DUPLICATE_EMAIL_MESSAGE = "An account with this email already exists."
+_NAME_MAX_LENGTH = 100
+_EMAIL_MAX_LENGTH = 320
+_MIN_PASSWORD_LENGTH = 8
 
 
 class RegistrationError(ValueError):
     """Raised when registration details conflict with account requirements."""
+
+
+def _normalize_name(name: str | None) -> str:
+    if not isinstance(name, str) or not name.strip():
+        raise RegistrationError("Name is required.")
+
+    normalized_name = name.strip()
+    if len(normalized_name) > _NAME_MAX_LENGTH:
+        raise RegistrationError("Name must be 100 characters or fewer.")
+    return normalized_name
+
+
+def _normalize_email(email: str | None) -> str:
+    if not isinstance(email, str) or not _EMAIL_PATTERN.fullmatch(email.strip()):
+        raise RegistrationError("A valid email address is required.")
+
+    normalized_email = email.strip().lower()
+    if len(normalized_email) > _EMAIL_MAX_LENGTH:
+        raise RegistrationError("Email must be 320 characters or fewer.")
+    return normalized_email
+
+
+def _validate_password(password: str | None) -> str:
+    if (
+        not isinstance(password, str)
+        or len(password) < _MIN_PASSWORD_LENGTH
+        or not any(character.isalpha() for character in password)
+        or not any(character.isdigit() for character in password)
+    ):
+        raise RegistrationError(
+            "Password must be at least 8 characters and contain letters and numbers."
+        )
+    return password
 
 
 def register_user(
@@ -21,33 +57,12 @@ def register_user(
     password: str | None,
 ) -> dict[str, str]:
     """Validate registration details and return only the user's public fields."""
-    if not isinstance(name, str) or not name.strip():
-        raise RegistrationError("Name is required.")
+    normalized_name = _normalize_name(name)
+    normalized_email = _normalize_email(email)
+    validated_password = _validate_password(password)
 
-    normalized_name = name.strip()
-    if len(normalized_name) > 100:
-        raise RegistrationError("Name must be 100 characters or fewer.")
-
-    if not isinstance(email, str) or not _EMAIL_PATTERN.fullmatch(email.strip()):
-        raise RegistrationError("A valid email address is required.")
-
-    # Normalize addresses so differently cased input resolves to one account.
-    normalized_email = email.strip().lower()
-    if len(normalized_email) > 320:
-        raise RegistrationError("Email must be 320 characters or fewer.")
-
-    if (
-        not isinstance(password, str)
-        or len(password) < 8
-        or not any(character.isalpha() for character in password)
-        or not any(character.isdigit() for character in password)
-    ):
-        raise RegistrationError(
-            "Password must be at least 8 characters and contain letters and numbers."
-        )
-
-    # The recommended password hasher uses a salted, deliberately slow hash.
-    hashed_password = _password_hasher.hash(password)
+    # The recommended password hasher adds a salt and uses deliberately slow hashing.
+    hashed_password = _password_hasher.hash(validated_password)
     try:
         # The database constraint handles duplicates atomically, including races.
         with db.begin():
