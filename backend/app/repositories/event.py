@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import MetaData, Table, inspect, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.models.event import Event
@@ -176,3 +176,23 @@ def delete_event(db: Session, event: Event) -> None:
             raise EventHasBookingsError(event.id) from error
         raise
     db.commit()
+
+
+def add_event_seats(
+    db: Session,
+    event_id: int,
+    seats: int,
+) -> Event | None:
+    event = get_event_by_id_for_update(db, event_id)
+    if event is None:
+        return None
+
+    event.available_seats += seats
+    try:
+        db.flush()
+        db.commit()
+        db.refresh(event)
+    except SQLAlchemyError:
+        db.rollback()
+        raise
+    return event

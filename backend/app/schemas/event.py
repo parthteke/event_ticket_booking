@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 import re
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 
 
 _CATEGORY_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9 &'’-]*$")
@@ -55,3 +55,7 @@ class EventResponse(BaseModel):
     event_datetime: datetime
     ticket_price: Decimal
     available_seats: int
+
+
+class AddSeatsRequest(BaseModel):
+    seats: StrictInt = Field(gt=0)

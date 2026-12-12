@@ -9,9 +9,10 @@ from app.core.database import get_db
 from app.core.security import get_current_admin, get_current_user
 from app.models.user import User
 from app.repositories.event import DuplicateEventCodeError, EventHasBookingsError
-from app.schemas.event import EventCreate, EventResponse
+from app.schemas.event import AddSeatsRequest, EventCreate, EventResponse
 from app.services.event import (
     EventSearchValidationError,
+    add_seats_to_event,
     delete_event_record,
     get_upcoming_events,
     persist_event,
@@ -172,3 +173,22 @@ def remove_event(
             detail="Event not found.",
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/api/events/{event_id}/add-seats",
+    response_model=EventResponse,
+)
+def add_event_seats(
+    event_id: int,
+    payload: AddSeatsRequest,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> EventResponse:
+    event = add_seats_to_event(db, event_id, payload.seats)
+    if event is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Event not found.",
+        )
+    return EventResponse.model_validate(event)

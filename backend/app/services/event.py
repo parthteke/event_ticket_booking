@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.models.event import Event
 from app.repositories.event import (
     DuplicateEventCodeError,
+    add_event_seats as persist_added_seats,
     create_event,
     delete_event,
     event_code_in_use,
@@ -96,6 +97,10 @@ def delete_event_record(db: Session, event_id: int) -> bool:
         return False
     delete_event(db, event)
     return True
+
+
+def add_seats_to_event(db: Session, event_id: int, seats: int) -> Event | None:
+    return persist_added_seats(db, event_id, seats)
 
 
 def get_upcoming_events(db: Session) -> list[Event]:

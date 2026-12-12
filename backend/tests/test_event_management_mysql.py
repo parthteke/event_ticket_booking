@@ -796,3 +796,99 @@ def test_unauthenticated_user_cannot_add_seats(mysql_auth_client):
     )
 
     assert response.status_code == 401
+
+
+def test_admin_can_add_seats_by_id(
+    mysql_auth_client,
+    mysql_db_session,
+    tracked_event_codes,
+    jwt_environment,
+):
+    headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "admin")
+    payload = _event_payload(available_seats=10)
+    created = _create_event(mysql_auth_client, headers, tracked_event_codes, payload)
+
+    response = mysql_auth_client.post(
+        f"/api/events/{created.json()['id']}/add-seats",
+        json={"seats": 50},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["available_seats"] == 60
+    assert _event_row(mysql_db_session, payload["event_code"])["available_seats"] == 60
+
+
+@pytest.mark.parametrize("seats", [0, -1, 1.5, True])
+def test_invalid_add_seats_by_id_does_not_change_seat_count(
+    mysql_auth_client,
+    mysql_db_session,
+    tracked_event_codes,
+    jwt_environment,
+    seats,
+):
+    headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "admin")
+    payload = _event_payload(available_seats=10)
+    created = _create_event(mysql_auth_client, headers, tracked_event_codes, payload)
+
+    response = mysql_auth_client.post(
+        f"/api/events/{created.json()['id']}/add-seats",
+        json={"seats": seats},
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+    assert _event_row(mysql_db_session, payload["event_code"])["available_seats"] == 10
+
+
+def test_add_seats_by_id_returns_not_found(
+    mysql_auth_client,
+    mysql_db_session,
+    jwt_environment,
+):
+    headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "admin")
+
+    response = mysql_auth_client.post(
+        "/api/events/2147483647/add-seats",
+        json={"seats": 50},
+        headers=headers,
+    )
+
+    assert response.status_code == 404
+
+
+def test_add_seats_by_id_requires_admin_access(
+    mysql_auth_client,
+    mysql_db_session,
+    tracked_event_codes,
+    jwt_environment,
+):
+    admin_headers = _authenticated_headers(
+        mysql_auth_client, mysql_db_session, "admin"
+    )
+    payload = _event_payload(available_seats=10)
+    created = _create_event(
+        mysql_auth_client,
+        admin_headers,
+        tracked_event_codes,
+        payload,
+    )
+    user_headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "user")
+
+    response = mysql_auth_client.post(
+        f"/api/events/{created.json()['id']}/add-seats",
+        json={"seats": 50},
+        headers=user_headers,
+    )
+
+    assert response.status_code == 403
+    assert _event_row(mysql_db_session, payload["event_code"])["available_seats"] == 10
+
+
+def test_unauthenticated_user_cannot_add_seats_by_id(mysql_auth_client):
+    response = mysql_auth_client.post(
+        "/api/events/2147483647/add-seats",
+        json={"seats": 50},
+    )
+
+    assert response.status_code == 401
