@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.orm import sessionmaker
 
@@ -53,6 +53,17 @@ def mysql_db_session():
         # Schema creation is restricted to the validated dedicated test engine.
         Base.metadata.create_all(bind=test_engine)
         with test_engine.begin() as connection:
+            user_columns = {
+                column["name"]
+                for column in inspect(test_engine).get_columns("users")
+            }
+            if "role" not in user_columns:
+                connection.execute(
+                    text(
+                        "ALTER TABLE users "
+                        "ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'user'"
+                    )
+                )
             connection.execute(
                 text(
                     "ALTER TABLE events "
