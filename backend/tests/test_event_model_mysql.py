@@ -5,11 +5,7 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-
-def _event_model():
-    from app.models.event import Event
-
-    return Event
+from app.models.event import Event
 
 
 def _event_values():
@@ -25,7 +21,6 @@ def _event_values():
 
 
 def test_event_model_creates_with_valid_data_and_persists_to_mysql(mysql_db_session):
-    Event = _event_model()
     values = _event_values()
     event = Event(**values)
 
@@ -52,7 +47,6 @@ def test_event_model_creates_with_valid_data_and_persists_to_mysql(mysql_db_sess
     ],
 )
 def test_mysql_requires_event_fields(mysql_db_session, required_field):
-    Event = _event_model()
     values = _event_values()
     del values[required_field]
 
@@ -64,7 +58,6 @@ def test_mysql_requires_event_fields(mysql_db_session, required_field):
 
 
 def test_mysql_rejects_duplicate_event_code(mysql_db_session):
-    Event = _event_model()
     values = _event_values()
     event_code = values["event_code"]
     mysql_db_session.add(Event(**values))

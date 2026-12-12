@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.orm import sessionmaker
 
@@ -52,6 +52,13 @@ def mysql_db_session():
     try:
         # Schema creation is restricted to the validated dedicated test engine.
         Base.metadata.create_all(bind=test_engine)
+        with test_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE events "
+                    "MODIFY COLUMN event_datetime DATETIME(6) NOT NULL"
+                )
+            )
         test_session_local = sessionmaker(bind=test_engine, expire_on_commit=False)
         with test_session_local() as session:
             yield session
