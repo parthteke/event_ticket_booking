@@ -1,3 +1,6 @@
+from datetime import datetime
+from decimal import Decimal
+
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -11,6 +14,47 @@ class DuplicateEventCodeError(Exception):
 
 def get_event_by_code(db: Session, event_code: str) -> Event | None:
     return db.scalar(select(Event).where(Event.event_code == event_code))
+
+
+def list_upcoming_events(db: Session, now: datetime) -> list[Event]:
+    statement = (
+        select(Event)
+        .where(Event.event_datetime > now)
+        .order_by(Event.event_datetime.asc(), Event.id.asc())
+    )
+    return list(db.scalars(statement).all())
+
+
+def search_events(
+    db: Session,
+    *,
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    start_date: datetime | None = None,
+    end_date: datetime | None = None,
+    min_price: Decimal | None = None,
+    max_price: Decimal | None = None,
+) -> list[Event]:
+    statement = select(Event)
+
+    if name:
+        statement = statement.where(Event.name.ilike(f"%{name}%"))
+    if venue:
+        statement = statement.where(Event.venue.ilike(f"%{venue}%"))
+    if category:
+        statement = statement.where(Event.category.ilike(category))
+    if start_date is not None:
+        statement = statement.where(Event.event_datetime >= start_date)
+    if end_date is not None:
+        statement = statement.where(Event.event_datetime <= end_date)
+    if min_price is not None:
+        statement = statement.where(Event.ticket_price >= min_price)
+    if max_price is not None:
+        statement = statement.where(Event.ticket_price <= max_price)
+
+    statement = statement.order_by(Event.event_datetime.asc(), Event.id.asc())
+    return list(db.scalars(statement).all())
 
 
 def _is_duplicate_event_code_error(error: IntegrityError) -> bool:

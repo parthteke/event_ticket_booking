@@ -201,9 +201,12 @@ def test_authenticated_user_can_list_upcoming_events(
     tracked_event_codes,
     jwt_environment,
 ):
-    headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "user")
+    admin_headers = _authenticated_headers(
+        mysql_auth_client, mysql_db_session, "admin"
+    )
     payload = _event_payload()
-    _create_event(mysql_auth_client, headers, tracked_event_codes, payload)
+    _create_event(mysql_auth_client, admin_headers, tracked_event_codes, payload)
+    headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "user")
 
     response = mysql_auth_client.get("/events", headers=headers)
 

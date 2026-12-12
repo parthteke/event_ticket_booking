@@ -19,6 +19,8 @@ from app.core.database import Base
 
 
 class EventDateTime(UTCDateTime):
+    cache_ok = True
+
     def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[datetime]:
         if dialect.name == "mysql":
             return dialect.type_descriptor(DATETIME(fsp=6))

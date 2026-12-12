@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
@@ -7,6 +7,8 @@ from app.models.event import Event
 from app.repositories.event import (
     DuplicateEventCodeError,
     create_event,
+    list_upcoming_events,
+    search_events,
 )
 
 
@@ -42,3 +44,57 @@ def persist_event(
         return create_event(db, event)
     except DuplicateEventCodeError as error:
         raise error
+
+
+def get_upcoming_events(db: Session) -> list[Event]:
+    now = datetime.now(timezone.utc)
+    return list_upcoming_events(db, now)
+
+
+class EventSearchValidationError(ValueError):
+    """Raised when event search ranges are invalid."""
+
+
+def _normalize_search_datetime(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def search_event_records(
+    db: Session,
+    *,
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    start_date: datetime | None = None,
+    end_date: datetime | None = None,
+    min_price: Decimal | None = None,
+    max_price: Decimal | None = None,
+) -> list[Event]:
+    normalized_start = _normalize_search_datetime(start_date)
+    normalized_end = _normalize_search_datetime(end_date)
+
+    if normalized_start is not None and normalized_end is not None:
+        if normalized_start > normalized_end:
+            raise EventSearchValidationError(
+                "Start date must be before or equal to end date."
+            )
+    if min_price is not None and max_price is not None:
+        if min_price > max_price:
+            raise EventSearchValidationError(
+                "Minimum price must be less than or equal to maximum price."
+            )
+
+    return search_events(
+        db,
+        name=name.strip() if name and name.strip() else None,
+        venue=venue.strip() if venue and venue.strip() else None,
+        category=category.strip() if category and category.strip() else None,
+        start_date=normalized_start,
+        end_date=normalized_end,
+        min_price=min_price,
+        max_price=max_price,
+    )
