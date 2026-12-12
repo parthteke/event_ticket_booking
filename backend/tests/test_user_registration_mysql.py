@@ -83,6 +83,7 @@ def test_mysql_duplicate_registration_leaves_only_the_original_user(
         ("Invalid User", "invalid-email", "StrongPass123"),
         ("Invalid User", "user@example.com", "weak"),
         ("   ", "user@example.com", "StrongPass123"),
+        ("Invalid User", "empty-password@example.com", ""),
     ],
 )
 def test_mysql_invalid_registration_creates_no_user(

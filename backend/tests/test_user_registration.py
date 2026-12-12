@@ -55,6 +55,17 @@ def test_register_user_rejects_invalid_email(db_session, email):
         )
 
 
+def test_register_user_rejects_empty_password(db_session):
+    """An empty password is rejected."""
+    with pytest.raises(ValueError):
+        register_user(
+            db_session,
+            name="Parth",
+            email=_unique_email(),
+            password="",
+        )
+
+
 def test_register_user_rejects_weak_password(db_session):
     """A password that does not meet the strength rules is rejected."""
     with pytest.raises(ValueError):
