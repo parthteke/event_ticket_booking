@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.core.database import verify_database_connection
+from app.routes.auth import router as auth_router
 from app.routes.users import router as users_router
 
 
@@ -21,6 +22,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(users_router)
+app.include_router(auth_router)
 
 
 @app.get("/")

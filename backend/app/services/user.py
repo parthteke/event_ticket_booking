@@ -3,7 +3,12 @@ import re
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 
-from app.repositories.user import DuplicateEmailError, create_user
+from app.models.user import User
+from app.repositories.user import (
+    DuplicateEmailError,
+    create_user,
+    get_user_by_email,
+)
 
 _password_hasher = PasswordHash.recommended()
 _EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -15,6 +20,14 @@ _MIN_PASSWORD_LENGTH = 8
 
 class RegistrationError(ValueError):
     """Raised when registration details conflict with account requirements."""
+
+
+def authenticate_user(db: Session, email: str, password: str) -> User | None:
+    normalized_email = email.strip().lower()
+    user = get_user_by_email(db, normalized_email)
+    if user is None or not _password_hasher.verify(password, user.hashed_password):
+        return None
+    return user
 
 
 def _normalize_name(name: str | None) -> str:
