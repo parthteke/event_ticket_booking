@@ -470,6 +470,101 @@ def test_update_with_invalid_data_is_rejected_without_corrupting_event(
     assert Decimal(str(stored_event["ticket_price"])) == Decimal("25.00")
 
 
+def test_admin_can_update_event_by_id_and_retain_event_code(
+    mysql_auth_client,
+    mysql_db_session,
+    tracked_event_codes,
+    jwt_environment,
+):
+    headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "admin")
+    payload = _event_payload()
+    created = _create_event(mysql_auth_client, headers, tracked_event_codes, payload)
+    updated_payload = dict(payload, name="Updated Event Name", venue="Updated Venue")
+
+    response = mysql_auth_client.put(
+        f"/api/events/{created.json()['id']}",
+        json=updated_payload,
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["event_code"] == payload["event_code"]
+    assert response.json()["name"] == "Updated Event Name"
+    stored_event = _event_row(mysql_db_session, payload["event_code"])
+    assert stored_event is not None
+    assert stored_event["venue"] == "Updated Venue"
+
+
+def test_update_event_by_id_rejects_another_events_event_code(
+    mysql_auth_client,
+    mysql_db_session,
+    tracked_event_codes,
+    jwt_environment,
+):
+    headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "admin")
+    first = _event_payload()
+    second = _event_payload()
+    first_event = _create_event(mysql_auth_client, headers, tracked_event_codes, first)
+    _create_event(mysql_auth_client, headers, tracked_event_codes, second)
+
+    response = mysql_auth_client.put(
+        f"/api/events/{first_event.json()['id']}",
+        json=dict(first, event_code=second["event_code"], name="Should Not Persist"),
+        headers=headers,
+    )
+
+    assert response.status_code == 409
+    stored_event = _event_row(mysql_db_session, first["event_code"])
+    assert stored_event is not None
+    assert stored_event["name"] == first["name"]
+
+
+def test_update_event_by_id_returns_not_found(
+    mysql_auth_client,
+    mysql_db_session,
+    jwt_environment,
+):
+    headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "admin")
+
+    response = mysql_auth_client.put(
+        "/api/events/2147483647",
+        json=_event_payload(),
+        headers=headers,
+    )
+
+    assert response.status_code == 404
+
+
+def test_update_event_by_id_requires_admin_access(
+    mysql_auth_client,
+    mysql_db_session,
+    tracked_event_codes,
+    jwt_environment,
+):
+    admin_headers = _authenticated_headers(
+        mysql_auth_client, mysql_db_session, "admin"
+    )
+    payload = _event_payload()
+    created = _create_event(
+        mysql_auth_client,
+        admin_headers,
+        tracked_event_codes,
+        payload,
+    )
+    user_headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "user")
+
+    response = mysql_auth_client.put(
+        f"/api/events/{created.json()['id']}",
+        json=dict(payload, name="Unauthorized Update"),
+        headers=user_headers,
+    )
+
+    assert response.status_code == 403
+    stored_event = _event_row(mysql_db_session, payload["event_code"])
+    assert stored_event is not None
+    assert stored_event["name"] == payload["name"]
+
+
 def test_admin_can_delete_event(
     mysql_auth_client,
     mysql_db_session,
@@ -565,6 +660,67 @@ def test_event_with_existing_booking_cannot_be_deleted(
     mysql_db_session.expire_all()
     assert mysql_db_session.get(Event, event.id) is not None
     assert mysql_db_session.get(Booking, booking.id) is not None
+
+
+def test_admin_can_delete_event_by_id(
+    mysql_auth_client,
+    mysql_db_session,
+    tracked_event_codes,
+    jwt_environment,
+):
+    headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "admin")
+    payload = _event_payload()
+    created = _create_event(mysql_auth_client, headers, tracked_event_codes, payload)
+
+    response = mysql_auth_client.delete(
+        f"/api/events/{created.json()['id']}",
+        headers=headers,
+    )
+
+    assert response.status_code == 204
+    assert _event_row(mysql_db_session, payload["event_code"]) is None
+
+
+def test_delete_event_by_id_returns_not_found(
+    mysql_auth_client,
+    mysql_db_session,
+    jwt_environment,
+):
+    headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "admin")
+
+    response = mysql_auth_client.delete(
+        "/api/events/2147483647",
+        headers=headers,
+    )
+
+    assert response.status_code == 404
+
+
+def test_delete_event_by_id_requires_admin_access(
+    mysql_auth_client,
+    mysql_db_session,
+    tracked_event_codes,
+    jwt_environment,
+):
+    admin_headers = _authenticated_headers(
+        mysql_auth_client, mysql_db_session, "admin"
+    )
+    payload = _event_payload()
+    created = _create_event(
+        mysql_auth_client,
+        admin_headers,
+        tracked_event_codes,
+        payload,
+    )
+    user_headers = _authenticated_headers(mysql_auth_client, mysql_db_session, "user")
+
+    response = mysql_auth_client.delete(
+        f"/api/events/{created.json()['id']}",
+        headers=user_headers,
+    )
+
+    assert response.status_code == 403
+    assert _event_row(mysql_db_session, payload["event_code"]) is not None
 
 
 def test_admin_can_add_positive_whole_number_of_seats(

@@ -7,8 +7,14 @@ from app.models.event import Event
 from app.repositories.event import (
     DuplicateEventCodeError,
     create_event,
+    delete_event,
+    event_code_in_use,
+    EventHasBookingsError,
+    get_event_by_id,
+    get_event_by_id_for_update,
     list_upcoming_events,
     search_events,
+    update_event,
 )
 
 
@@ -44,6 +50,52 @@ def persist_event(
         return create_event(db, event)
     except DuplicateEventCodeError as error:
         raise error
+
+
+def update_event_record(
+    db: Session,
+    event_id: int,
+    *,
+    event_code: str,
+    name: str,
+    venue: str,
+    category: str,
+    event_datetime: datetime,
+    ticket_price: Decimal,
+    available_seats: int,
+) -> Event | None:
+    event = get_event_by_id(db, event_id)
+    if event is None:
+        return None
+
+    if event_code_in_use(
+        db,
+        event_code,
+        excluding_event_id=event.id,
+    ):
+        raise DuplicateEventCodeError(event_code)
+
+    return update_event(
+        db,
+        event,
+        {
+            "event_code": event_code,
+            "name": name,
+            "venue": venue,
+            "category": category,
+            "event_datetime": event_datetime,
+            "ticket_price": ticket_price,
+            "available_seats": available_seats,
+        },
+    )
+
+
+def delete_event_record(db: Session, event_id: int) -> bool:
+    event = get_event_by_id_for_update(db, event_id)
+    if event is None:
+        return False
+    delete_event(db, event)
+    return True
 
 
 def get_upcoming_events(db: Session) -> list[Event]:
