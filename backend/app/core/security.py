@@ -15,6 +15,14 @@ _SUPPORTED_ALGORITHMS = {"HS256", "HS384", "HS512"}
 _bearer_scheme = HTTPBearer(auto_error=False)
 
 
+def authentication_error(detail: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=detail,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
 def _jwt_settings() -> tuple[str, str, int]:
     secret_key = os.getenv("JWT_SECRET_KEY", "").strip()
     if len(secret_key.encode("utf-8")) < 32:
@@ -44,7 +52,9 @@ def create_access_token(
 ) -> str:
     secret_key, algorithm, expires_minutes = _jwt_settings()
     expires_at = datetime.now(timezone.utc) + (
-        expires_delta or timedelta(minutes=expires_minutes)
+        expires_delta
+        if expires_delta is not None
+        else timedelta(minutes=expires_minutes)
     )
     return jwt.encode(
         {"sub": subject, "exp": expires_at},
@@ -65,13 +75,8 @@ def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
-    unauthorized = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials.",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
     if credentials is None:
-        raise unauthorized
+        raise authentication_error("Could not validate credentials.")
 
     try:
         claims = decode_access_token(credentials.credentials)
@@ -80,9 +85,9 @@ def get_current_user(
             raise JWTError("Token subject must be a string.")
         user_id = int(subject)
     except (JWTError, ValueError):
-        raise unauthorized from None
+        raise authentication_error("Could not validate credentials.") from None
 
     user = get_user_by_id(db, user_id)
     if user is None:
-        raise unauthorized
+        raise authentication_error("Could not validate credentials.")
     return user
