@@ -1,6 +1,7 @@
 import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
 import { AuthProvider } from './context/AuthProvider'
 import { AdminRoute, ProtectedRoute } from './components/RouteGuards'
+import EventsDashboard from './pages/EventsDashboard'
 import { EmptyState } from './components/StateComponents'
 import LoginPage from './pages/LoginPage'
 import RegistrationPage from './pages/RegistrationPage'
@@ -11,8 +12,9 @@ function HomePage() {
     <main className="home-page">
       <EmptyState
         title="Event Ticket Booking System"
-        description="Frontend foundation is ready."
+        description="Discover upcoming events."
       />
+      <Link to="/events">Browse upcoming events</Link>
       <Link to="/register">Create an account</Link>
       <Link to="/login">Log in</Link>
     </main>
@@ -35,6 +37,10 @@ const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
+      {
+        path: '/events',
+        element: <EventsDashboard />,
+      },
       {
         path: '/account',
         element: (
