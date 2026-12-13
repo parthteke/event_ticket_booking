@@ -80,16 +80,16 @@ function BookingForm({ event }) {
     return (
       <section
         aria-label="Booking confirmation"
-        className="booking-confirmation"
+        className="mt-5 grid gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950"
         role="status"
       >
-        <h3>Booking confirmed</h3>
-        <p>Booking #{booking.id}</p>
-        <p>
+        <h3 className="font-semibold">Booking confirmed</h3>
+        <p className="text-sm">Booking #{booking.id}</p>
+        <p className="text-sm">
           {booking.quantity} {booking.quantity === 1 ? 'ticket' : 'tickets'} ·
           {' '}{booking.total_price}
         </p>
-        <p>Status: {booking.status}</p>
+        <p className="text-sm">Status: {booking.status}</p>
       </section>
     )
   }
@@ -106,12 +106,23 @@ function BookingForm({ event }) {
   }
 
   return (
-    <form className="booking-form" onSubmit={handleSubmit} noValidate>
-      <div className="booking-form__quantity">
-        <label htmlFor={`booking-quantity-${event.id}`}>Ticket quantity</label>
+    <form
+      aria-busy={isSubmitting}
+      className="mt-5 grid gap-3 border-t border-slate-200 pt-4"
+      onSubmit={handleSubmit}
+      noValidate
+    >
+      <div className="grid gap-1.5">
+        <label
+          className="text-sm font-semibold text-slate-800"
+          htmlFor={`booking-quantity-${event.id}`}
+        >
+          Ticket quantity
+        </label>
         <input
           aria-describedby={quantityError ? quantityErrorId : undefined}
           aria-invalid={Boolean(quantityError)}
+          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 shadow-sm outline-none focus-visible:border-blue-700 focus-visible:ring-2 focus-visible:ring-blue-200 aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus-visible:ring-red-200 disabled:cursor-not-allowed disabled:bg-slate-100 sm:text-sm"
           disabled={!canBook || isSubmitting}
           id={`booking-quantity-${event.id}`}
           max={event.available_seats}
@@ -124,28 +135,28 @@ function BookingForm({ event }) {
           value={quantity}
         />
         {quantityError && (
-          <p className="booking-form__error" id={quantityErrorId} role="alert">
+          <p className="text-sm text-red-700" id={quantityErrorId} role="alert">
             {quantityError}
           </p>
         )}
       </div>
       {!token && (
-        <p className="booking-form__help">
+        <p className="text-sm leading-5 text-slate-600">
           Sign in to book tickets for this event.
         </p>
       )}
       {hasStarted && (
-        <p className="booking-form__help">
+        <p className="text-sm leading-5 text-slate-600">
           This event has started. Booking is closed.
         </p>
       )}
       {bookingError && (
-        <p className="booking-form__error" role="alert">
+        <p className="text-sm leading-5 text-red-700" role="alert">
           {bookingError}
         </p>
       )}
       <button
-        className="booking-form__submit"
+        className="min-h-11 w-full rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 sm:w-auto"
         disabled={!canBook || isSubmitting || Boolean(quantityError)}
         type="submit"
       >

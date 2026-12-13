@@ -2,7 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import apiClient from '../api/apiClient'
 import { getApiErrorMessage } from '../api/getApiErrorMessage'
 import BookingCard from '../components/BookingCard'
-import { ErrorState, LoadingState } from '../components/StateComponents'
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from '../components/StateComponents'
 import { useAuth } from '../context/authContext'
 
 function MyBookingsPage() {
@@ -130,27 +134,40 @@ function MyBookingsPage() {
     <main
       aria-busy={isBusy}
       aria-labelledby="bookings-heading"
-      className="events-dashboard"
+      className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12"
     >
-      <header className="events-dashboard__header">
-        <p className="events-dashboard__eyebrow">Your tickets</p>
-        <h1 id="bookings-heading">My Bookings</h1>
-        <p>Review your bookings and manage eligible cancellations.</p>
+      <header className="mb-7 max-w-3xl sm:mb-8">
+        <p className="mb-2 text-sm font-bold uppercase tracking-[0.12em] text-blue-700">
+          Your tickets
+        </p>
+        <h1
+          className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl"
+          id="bookings-heading"
+        >
+          My Bookings
+        </h1>
+        <p className="mt-2 text-base leading-7 text-slate-600">
+          Review your bookings and manage eligible cancellations.
+        </p>
       </header>
       {confirmation && (
-        <p className="booking-confirmation-message" role="status">
+        <p
+          className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+          role="status"
+        >
           {confirmation}
         </p>
       )}
       {isBusy && <LoadingState message="Loading your bookings..." />}
       {!isBusy && requestError && <ErrorState message={requestError} />}
       {!isBusy && !requestError && bookings.length === 0 && (
-        <p className="events-dashboard__empty">
-          You haven't booked any events yet.
-        </p>
+        <EmptyState title="You haven't booked any events yet." />
       )}
       {!isBusy && !requestError && bookings.length > 0 && (
-        <ul aria-label="Your bookings" className="events-grid">
+        <ul
+          aria-label="Your bookings"
+          className="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3"
+        >
           {bookings.map((booking) => (
             <li key={booking.id}>
               <BookingCard

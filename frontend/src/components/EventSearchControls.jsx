@@ -45,15 +45,18 @@ function EventSearchControls({ onSearch }) {
   return (
     <form
       aria-label="Search and filter events"
-      className="events-search"
+      className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
       onSubmit={handleSubmit}
     >
-      <div className="events-search__fields">
-        <label className="form-field" htmlFor="event-search-name">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <label
+          className="grid min-w-0 gap-1.5 text-sm font-semibold text-slate-800"
+          htmlFor="event-search-name"
+        >
           Event name
           <input
             autoComplete="off"
-            className="events-search__input"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 shadow-sm outline-none focus-visible:border-blue-700 focus-visible:ring-2 focus-visible:ring-blue-200 sm:text-sm"
             id="event-search-name"
             name="name"
             onChange={handleChange}
@@ -61,10 +64,13 @@ function EventSearchControls({ onSearch }) {
             value={values.name}
           />
         </label>
-        <label className="form-field" htmlFor="event-search-venue">
+        <label
+          className="grid min-w-0 gap-1.5 text-sm font-semibold text-slate-800"
+          htmlFor="event-search-venue"
+        >
           Venue
           <input
-            className="events-search__input"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 shadow-sm outline-none focus-visible:border-blue-700 focus-visible:ring-2 focus-visible:ring-blue-200 sm:text-sm"
             id="event-search-venue"
             name="venue"
             onChange={handleChange}
@@ -72,10 +78,13 @@ function EventSearchControls({ onSearch }) {
             value={values.venue}
           />
         </label>
-        <label className="form-field" htmlFor="event-search-category">
+        <label
+          className="grid min-w-0 gap-1.5 text-sm font-semibold text-slate-800"
+          htmlFor="event-search-category"
+        >
           Category
           <input
-            className="events-search__input"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 shadow-sm outline-none focus-visible:border-blue-700 focus-visible:ring-2 focus-visible:ring-blue-200 sm:text-sm"
             id="event-search-category"
             name="category"
             onChange={handleChange}
@@ -83,10 +92,13 @@ function EventSearchControls({ onSearch }) {
             value={values.category}
           />
         </label>
-        <label className="form-field" htmlFor="event-search-start-date">
+        <label
+          className="grid min-w-0 gap-1.5 text-sm font-semibold text-slate-800"
+          htmlFor="event-search-start-date"
+        >
           Start date
           <input
-            className="events-search__input"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 shadow-sm outline-none focus-visible:border-blue-700 focus-visible:ring-2 focus-visible:ring-blue-200 sm:text-sm"
             id="event-search-start-date"
             name="start_date"
             onChange={handleChange}
@@ -94,10 +106,13 @@ function EventSearchControls({ onSearch }) {
             value={values.start_date}
           />
         </label>
-        <label className="form-field" htmlFor="event-search-end-date">
+        <label
+          className="grid min-w-0 gap-1.5 text-sm font-semibold text-slate-800"
+          htmlFor="event-search-end-date"
+        >
           End date
           <input
-            className="events-search__input"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 shadow-sm outline-none focus-visible:border-blue-700 focus-visible:ring-2 focus-visible:ring-blue-200 sm:text-sm"
             id="event-search-end-date"
             name="end_date"
             onChange={handleChange}
@@ -105,10 +120,13 @@ function EventSearchControls({ onSearch }) {
             value={values.end_date}
           />
         </label>
-        <label className="form-field" htmlFor="event-search-min-price">
+        <label
+          className="grid min-w-0 gap-1.5 text-sm font-semibold text-slate-800"
+          htmlFor="event-search-min-price"
+        >
           Minimum price
           <input
-            className="events-search__input"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 shadow-sm outline-none focus-visible:border-blue-700 focus-visible:ring-2 focus-visible:ring-blue-200 sm:text-sm"
             id="event-search-min-price"
             min="0"
             name="min_price"
@@ -118,10 +136,13 @@ function EventSearchControls({ onSearch }) {
             value={values.min_price}
           />
         </label>
-        <label className="form-field" htmlFor="event-search-max-price">
+        <label
+          className="grid min-w-0 gap-1.5 text-sm font-semibold text-slate-800"
+          htmlFor="event-search-max-price"
+        >
           Maximum price
           <input
-            className="events-search__input"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal text-slate-900 shadow-sm outline-none focus-visible:border-blue-700 focus-visible:ring-2 focus-visible:ring-blue-200 sm:text-sm"
             id="event-search-max-price"
             min="0"
             name="max_price"
@@ -132,12 +153,15 @@ function EventSearchControls({ onSearch }) {
           />
         </label>
       </div>
-      <div className="events-search__actions">
-        <button className="events-search__submit" type="submit">
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <button
+          className="min-h-11 rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          type="submit"
+        >
           Search events
         </button>
         <button
-          className="events-search__clear"
+          className="min-h-11 rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           onClick={handleClear}
           type="button"
         >

@@ -81,16 +81,27 @@ function RegistrationPage() {
   }
 
   return (
-    <main className="registration-page">
-      <section aria-labelledby="registration-heading" className="registration-card">
-        <h1 id="registration-heading">Create your account</h1>
-        <p className="registration-card__intro">
+    <main className="grid min-h-[70vh] place-items-center px-4 py-10 sm:px-6">
+      <section
+        aria-labelledby="registration-heading"
+        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
+      >
+        <p className="mb-2 text-sm font-bold uppercase tracking-[0.12em] text-blue-700">
+          Join the community
+        </p>
+        <h1
+          className="text-2xl font-bold tracking-tight text-slate-950"
+          id="registration-heading"
+        >
+          Create your account
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-slate-600">
           Enter your details to create an account.
         </p>
         {requestError && <ErrorState message={requestError} />}
         <form
           aria-busy={isSubmitting}
-          className="registration-form"
+          className="mt-6 grid gap-4"
           onSubmit={handleSubmit}
         >
           <FormField
@@ -128,12 +139,22 @@ function RegistrationPage() {
             type="password"
             value={values.password}
           />
-          <button className="registration-form__submit" disabled={isSubmitting} type="submit">
+          <button
+            className="min-h-11 w-full rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-wait disabled:opacity-60"
+            disabled={isSubmitting}
+            type="submit"
+          >
             {isSubmitting ? 'Creating account...' : 'Create account'}
           </button>
         </form>
-        <p className="registration-card__login">
-          Already registered? <Link to="/login">Log in</Link>
+        <p className="mt-5 text-center text-sm text-slate-600">
+          Already registered?{' '}
+          <Link
+            className="font-semibold text-blue-700 underline decoration-slate-300 underline-offset-4 hover:text-blue-900 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            to="/login"
+          >
+            Log in
+          </Link>
         </p>
       </section>
     </main>

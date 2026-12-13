@@ -54,9 +54,15 @@ function EventForm({ event, isSubmitting, onCancel, onSubmit }) {
   const editing = Boolean(event)
 
   return (
-    <form className="admin-event-form" onSubmit={handleSubmit}>
-      <h2>{editing ? 'Edit event' : 'Create an event'}</h2>
-      <div className="admin-event-form__fields">
+    <form
+      aria-busy={isSubmitting}
+      className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+      onSubmit={handleSubmit}
+    >
+      <h2 className="mb-4 text-lg font-bold text-slate-950">
+        {editing ? 'Edit event' : 'Create an event'}
+      </h2>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <FormField
           autoComplete="off"
           id="admin-event-code"
@@ -136,8 +142,12 @@ function EventForm({ event, isSubmitting, onCancel, onSubmit }) {
           value={values.available_seats}
         />
       </div>
-      <div className="admin-event-form__actions">
-        <button disabled={isSubmitting} type="submit">
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <button
+          className="min-h-11 rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-wait disabled:opacity-60"
+          disabled={isSubmitting}
+          type="submit"
+        >
           {isSubmitting
             ? 'Saving...'
             : editing
@@ -146,6 +156,7 @@ function EventForm({ event, isSubmitting, onCancel, onSubmit }) {
         </button>
         {editing && (
           <button
+            className="min-h-11 rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-wait disabled:opacity-60"
             disabled={isSubmitting}
             onClick={onCancel}
             type="button"
