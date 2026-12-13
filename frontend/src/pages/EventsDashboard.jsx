@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import apiClient from '../api/apiClient'
 import { getApiErrorMessage } from '../api/getApiErrorMessage'
 import EventCard from '../components/EventCard'
+import EventSearchControls from '../components/EventSearchControls'
 import { ErrorState, LoadingState } from '../components/StateComponents'
 import { useAuth } from '../context/authContext'
 
@@ -10,58 +11,93 @@ function EventsDashboard() {
   const [events, setEvents] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [requestError, setRequestError] = useState('')
+  const requestId = useRef(0)
 
-  useEffect(() => {
-    let isMounted = true
-
-    async function loadEvents() {
+  const fetchEvents = useCallback(
+    async (filters = {}) => {
       if (!token) {
-        setRequestError('You must be logged in to view upcoming events.')
-        setIsLoading(false)
-        return
+        throw new Error('You must be logged in to view upcoming events.')
       }
 
-      setIsLoading(true)
-      setRequestError('')
-
-      try {
-        const response = await apiClient.get('/api/events', {
+      const hasFilters = Object.keys(filters).length > 0
+      const response = await apiClient.get(
+        hasFilters ? '/api/events/search' : '/api/events',
+        {
           headers: { Authorization: `Bearer ${token}` },
-        })
+          ...(hasFilters ? { params: filters } : {}),
+        },
+      )
 
-        if (!Array.isArray(response.data)) {
-          throw new Error('The events service returned an invalid response.')
-        }
+      if (!Array.isArray(response.data)) {
+        throw new Error('The events service returned an invalid response.')
+      }
 
-        if (isMounted) {
-          setEvents(response.data)
+      return response.data
+    },
+    [token],
+  )
+
+  useEffect(() => {
+    const currentRequestId = ++requestId.current
+
+    async function loadInitialEvents() {
+      try {
+        const eventResults = await fetchEvents()
+        if (requestId.current === currentRequestId) {
+          setEvents(eventResults)
+          setRequestError('')
         }
       } catch (error) {
-        if (isMounted) {
+        if (requestId.current === currentRequestId) {
           setRequestError(
-            getApiErrorMessage(
-              error,
-              'Unable to load upcoming events. Please try again.',
-            ),
+            getApiErrorMessage(error, 'Unable to load events. Please try again.'),
           )
         }
       } finally {
-        if (isMounted) {
+        if (requestId.current === currentRequestId) {
           setIsLoading(false)
         }
       }
     }
 
-    loadEvents()
+    loadInitialEvents()
 
     return () => {
-      isMounted = false
+      requestId.current += 1
     }
-  }, [token])
+  }, [fetchEvents])
+
+  const handleSearch = useCallback(async (filters) => {
+    const currentRequestId = ++requestId.current
+    setIsLoading(true)
+    setRequestError('')
+
+    try {
+      const eventResults = await fetchEvents(filters)
+      if (requestId.current === currentRequestId) {
+        setEvents(eventResults)
+      }
+    } catch (error) {
+      if (requestId.current === currentRequestId) {
+        setRequestError(
+          getApiErrorMessage(error, 'Unable to load events. Please try again.'),
+        )
+      }
+    } finally {
+      if (requestId.current === currentRequestId) {
+        setIsLoading(false)
+      }
+    }
+  }, [fetchEvents])
+
+  const isBusy = Boolean(token) && isLoading
+  const errorMessage = token
+    ? requestError
+    : 'You must be logged in to view upcoming events.'
 
   return (
     <main
-      aria-busy={isLoading}
+      aria-busy={isBusy}
       aria-labelledby="events-heading"
       className="events-dashboard"
     >
@@ -70,14 +106,15 @@ function EventsDashboard() {
         <h1 id="events-heading">Upcoming events</h1>
         <p>Explore the events happening soon.</p>
       </header>
-      {isLoading && <LoadingState message="Loading events..." />}
-      {!isLoading && requestError && <ErrorState message={requestError} />}
-      {!isLoading && !requestError && events.length === 0 && (
+      <EventSearchControls onSearch={handleSearch} />
+      {isBusy && <LoadingState message="Loading events..." />}
+      {!isBusy && errorMessage && <ErrorState message={errorMessage} />}
+      {!isBusy && !errorMessage && events.length === 0 && (
         <p className="events-dashboard__empty">
           No upcoming events are available.
         </p>
       )}
-      {!isLoading && !requestError && events.length > 0 && (
+      {!isBusy && !errorMessage && events.length > 0 && (
         <ul aria-label="Upcoming events" className="events-grid">
           {events.map((event) => (
             <li key={event.id}>
