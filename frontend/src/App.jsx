@@ -6,6 +6,7 @@ import {
 } from 'react-router-dom'
 import { AuthProvider } from './context/AuthProvider'
 import { AdminRoute, ProtectedRoute } from './components/RouteGuards'
+import AdminDashboard from './pages/AdminDashboard'
 import EventsDashboard from './pages/EventsDashboard'
 import MyBookingsPage from './pages/MyBookingsPage'
 import { EmptyState } from './components/StateComponents'
@@ -62,12 +63,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: '/admin',
-        element: (
-          <EmptyState
-            title="Admin area"
-            description="This route is reserved for administrator features."
-          />
-        ),
+        element: <AdminDashboard />,
       },
     ],
   },

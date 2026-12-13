@@ -8,7 +8,7 @@ import { ErrorState, LoadingState } from '../components/StateComponents'
 import { useAuth } from '../context/authContext'
 
 function EventsDashboard() {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
   const [events, setEvents] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [requestError, setRequestError] = useState('')
@@ -109,6 +109,11 @@ function EventsDashboard() {
         <Link className="events-dashboard__bookings-link" to="/bookings">
           My bookings
         </Link>
+        {user?.role === 'admin' && (
+          <Link className="events-dashboard__admin-link" to="/admin">
+            Manage events
+          </Link>
+        )}
       </header>
       <EventSearchControls onSearch={handleSearch} />
       {isBusy && <LoadingState message="Loading events..." />}

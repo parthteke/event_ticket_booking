@@ -379,6 +379,170 @@
   font-weight: 600;
 }
 
+.events-dashboard__admin-link {
+  display: inline-block;
+  margin: 1rem 0 0 1rem;
+  color: #175cd3;
+  font-weight: 600;
+}
+
+.events-dashboard__admin-link:focus-visible {
+  outline: 3px solid #84adff;
+  outline-offset: 2px;
+}
+
+.admin-dashboard {
+  width: min(100%, 76rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+.admin-dashboard__header {
+  margin-bottom: 2rem;
+}
+
+.admin-dashboard__eyebrow {
+  margin: 0 0 0.5rem;
+  color: #175cd3;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-dashboard__header h1 {
+  margin: 0;
+  color: #17212b;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.admin-dashboard__header > p:last-child {
+  margin: 0.75rem 0 0;
+  color: #526170;
+}
+
+.admin-event-form,
+.admin-event {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid #dce3ea;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.admin-event-form h2,
+.admin-event__details h2 {
+  margin: 0 0 1rem;
+  color: #17212b;
+  font-size: 1.25rem;
+}
+
+.admin-event-form__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+.admin-event-form__actions,
+.admin-event__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.admin-event-form__actions button,
+.admin-event__actions button,
+.admin-event__seats button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid #175cd3;
+  border-radius: 0.4rem;
+  background: #175cd3;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.admin-event-form__actions button:focus-visible,
+.admin-event__actions button:focus-visible,
+.admin-event__seats button:focus-visible {
+  outline: 3px solid #84adff;
+  outline-offset: 2px;
+}
+
+.admin-event-form__actions button:disabled,
+.admin-event__actions button:disabled,
+.admin-event__seats button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.admin-event-form__actions button[type="button"],
+.admin-event__actions button:last-child {
+  border-color: #b42318;
+  background: #fff;
+  color: #b42318;
+}
+
+.admin-events {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-event {
+  margin: 0;
+}
+
+.admin-event__details p {
+  margin: 0.5rem 0;
+  color: #526170;
+}
+
+.admin-event__seats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #dce3ea;
+}
+
+.admin-event__seats label {
+  flex-basis: 100%;
+  color: #17212b;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.admin-event__seats input {
+  width: min(100%, 12rem);
+  min-height: 2.75rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #aeb9c4;
+  border-radius: 0.4rem;
+  color: #17212b;
+  font: inherit;
+}
+
+.admin-event__seats input:focus-visible {
+  outline: 3px solid #84adff;
+  outline-offset: 2px;
+}
+
+.admin-dashboard__empty {
+  padding: 2rem;
+  border: 1px dashed #aeb9c4;
+  border-radius: 0.75rem;
+  color: #526170;
+  text-align: center;
+}
+
 .booking-card__header {
   display: flex;
   align-items: center;
