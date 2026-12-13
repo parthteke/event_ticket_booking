@@ -1,16 +1,37 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
 import { AuthProvider } from './context/AuthProvider'
 import { AdminRoute, ProtectedRoute } from './components/RouteGuards'
 import { EmptyState } from './components/StateComponents'
+import RegistrationPage from './pages/RegistrationPage'
 import './App.css'
+
+function HomePage() {
+  return (
+    <main className="home-page">
+      <EmptyState
+        title="Event Ticket Booking System"
+        description="Frontend foundation is ready."
+      />
+      <Link to="/register">Create an account</Link>
+    </main>
+  )
+}
 
 const router = createBrowserRouter([
   {
     path: '/',
+    element: <HomePage />,
+  },
+  {
+    path: '/register',
+    element: <RegistrationPage />,
+  },
+  {
+    path: '/login',
     element: (
       <EmptyState
-        title="Event Ticket Booking System"
-        description="Frontend foundation is ready."
+        title="Login"
+        description="Login is not implemented yet."
       />
     ),
   },

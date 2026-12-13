@@ -19,3 +19,109 @@
 .state-message {
   color: #526170;
 }
+
+.home-page,
+.registration-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.home-page > a,
+.registration-card__login a {
+  color: #175cd3;
+}
+
+.registration-card {
+  width: min(100%, 28rem);
+  padding: 2rem;
+  border: 1px solid #dce3ea;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1rem 2rem rgb(23 33 43 / 8%);
+}
+
+.registration-card h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.registration-card__intro,
+.registration-card__login {
+  margin: 0.75rem 0 1.5rem;
+  color: #526170;
+}
+
+.registration-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.form-field label {
+  color: #17212b;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.form-field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #aeb9c4;
+  border-radius: 0.4rem;
+  color: #17212b;
+  font: inherit;
+}
+
+.form-field input:focus-visible,
+.registration-form__submit:focus-visible,
+.registration-card a:focus-visible {
+  outline: 3px solid #84adff;
+  outline-offset: 2px;
+}
+
+.form-field input[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.form-field__help,
+.form-field__error {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.form-field__help {
+  color: #526170;
+}
+
+.form-field__error {
+  color: #b42318;
+}
+
+.registration-form__submit {
+  min-height: 2.8rem;
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #175cd3;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.registration-form__submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.registration-card__login {
+  margin-bottom: 0;
+  text-align: center;
+}
