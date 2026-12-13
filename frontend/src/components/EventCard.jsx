@@ -1,3 +1,5 @@
+import BookingForm from './BookingForm'
+
 const eventDateFormatter = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -45,6 +47,7 @@ function EventCard({ event }) {
           </dd>
         </div>
       </dl>
+      <BookingForm event={event} />
     </article>
   )
 }
