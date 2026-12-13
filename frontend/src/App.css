@@ -371,3 +371,61 @@
   margin: 0;
   font-size: 1rem;
 }
+
+.events-dashboard__bookings-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #175cd3;
+  font-weight: 600;
+}
+
+.booking-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #526170;
+  font-size: 0.875rem;
+}
+
+.booking-card__header p {
+  margin: 0;
+}
+
+.booking-card__status {
+  color: #14532d;
+  font-weight: 700;
+}
+
+.booking-cancel {
+  min-height: 2.75rem;
+  margin-top: 1.25rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid #b42318;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #b42318;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.booking-cancel:focus-visible,
+.events-dashboard__bookings-link:focus-visible {
+  outline: 3px solid #84adff;
+  outline-offset: 2px;
+}
+
+.booking-cancel:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.booking-confirmation-message {
+  margin: 0 0 1.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #75c69a;
+  border-radius: 0.5rem;
+  background: #f0fdf4;
+  color: #14532d;
+}

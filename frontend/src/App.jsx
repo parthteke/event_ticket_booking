@@ -1,7 +1,13 @@
-import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
+import {
+  createBrowserRouter,
+  Link,
+  Navigate,
+  RouterProvider,
+} from 'react-router-dom'
 import { AuthProvider } from './context/AuthProvider'
 import { AdminRoute, ProtectedRoute } from './components/RouteGuards'
 import EventsDashboard from './pages/EventsDashboard'
+import MyBookingsPage from './pages/MyBookingsPage'
 import { EmptyState } from './components/StateComponents'
 import LoginPage from './pages/LoginPage'
 import RegistrationPage from './pages/RegistrationPage'
@@ -42,13 +48,12 @@ const router = createBrowserRouter([
         element: <EventsDashboard />,
       },
       {
+        path: '/bookings',
+        element: <MyBookingsPage />,
+      },
+      {
         path: '/account',
-        element: (
-          <EmptyState
-            title="Protected area"
-            description="This route is reserved for authenticated features."
-          />
-        ),
+        element: <Navigate replace to="/bookings" />,
       },
     ],
   },

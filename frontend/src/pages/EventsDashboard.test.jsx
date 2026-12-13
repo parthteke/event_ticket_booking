@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import apiClient from '../api/apiClient'
 import { AuthProvider } from '../context/AuthProvider'
@@ -28,7 +29,9 @@ function renderDashboard() {
       initialToken="event-access-token"
       initialUser={{ id: 7, role: 'user' }}
     >
-      <EventsDashboard />
+      <MemoryRouter>
+        <EventsDashboard />
+      </MemoryRouter>
     </AuthProvider>,
   )
 }

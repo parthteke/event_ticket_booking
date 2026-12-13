@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import apiClient from '../api/apiClient'
 import { getApiErrorMessage } from '../api/getApiErrorMessage'
 import EventCard from '../components/EventCard'
@@ -105,6 +106,9 @@ function EventsDashboard() {
         <p className="events-dashboard__eyebrow">Discover what's next</p>
         <h1 id="events-heading">Upcoming events</h1>
         <p>Explore the events happening soon.</p>
+        <Link className="events-dashboard__bookings-link" to="/bookings">
+          My bookings
+        </Link>
       </header>
       <EventSearchControls onSearch={handleSearch} />
       {isBusy && <LoadingState message="Loading events..." />}
