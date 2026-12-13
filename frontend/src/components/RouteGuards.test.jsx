@@ -21,6 +21,7 @@ function renderGuard(path, initialUser = null, isLoading = false) {
             <Route element={<p>Admin content</p>} path="/admin" />
           </Route>
           <Route element={<p>Home page</p>} path="/" />
+          <Route element={<p>Login page</p>} path="/login" />
           <Route element={<p>Access denied</p>} path="/forbidden" />
         </Routes>
         <CurrentPath />
@@ -34,7 +35,8 @@ describe('route guards', () => {
     renderGuard('/private')
 
     expect(screen.queryByText('Protected content')).not.toBeInTheDocument()
-    expect(screen.getByText('Home page')).toBeInTheDocument()
+    expect(screen.getByText('Login page')).toBeInTheDocument()
+    expect(screen.getByText('Current path: /login')).toBeInTheDocument()
   })
 
   it('shows a loading state while authentication is being resolved', () => {

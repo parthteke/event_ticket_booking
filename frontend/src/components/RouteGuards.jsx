@@ -11,7 +11,7 @@ export function ProtectedRoute() {
   }
 
   if (!user) {
-    return <Navigate to="/" replace state={{ from: location }} />
+    return <Navigate to="/login" replace state={{ from: location }} />
   }
 
   return <Outlet />
@@ -26,7 +26,7 @@ export function AdminRoute() {
   }
 
   if (!user) {
-    return <Navigate to="/" replace state={{ from: location }} />
+    return <Navigate to="/login" replace state={{ from: location }} />
   }
 
   if (user.role !== 'admin') {

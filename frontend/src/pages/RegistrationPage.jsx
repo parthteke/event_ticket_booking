@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import apiClient from '../api/apiClient'
+import { getApiErrorMessage } from '../api/getApiErrorMessage'
 import { FormField } from '../components/FormField'
 import { ErrorState } from '../components/StateComponents'
 
@@ -13,29 +14,6 @@ function isValidPassword(password) {
     /\p{L}/u.test(password) &&
     /\p{N}/u.test(password)
   )
-}
-
-function getErrorMessage(error) {
-  const detail = error?.response?.data?.detail
-
-  if (typeof detail === 'string') {
-    return detail
-  }
-
-  if (Array.isArray(detail)) {
-    const messages = detail
-      .map((item) => (typeof item?.msg === 'string' ? item.msg : null))
-      .filter(Boolean)
-    if (messages.length > 0) {
-      return messages.join(' ')
-    }
-  }
-
-  if (error instanceof Error && error.message) {
-    return error.message
-  }
-
-  return 'Unable to create your account. Please try again.'
 }
 
 function RegistrationPage() {
@@ -90,7 +68,12 @@ function RegistrationPage() {
         state: { registrationComplete: true },
       })
     } catch (error) {
-      setRequestError(getErrorMessage(error))
+      setRequestError(
+        getApiErrorMessage(
+          error,
+          'Unable to create your account. Please try again.',
+        ),
+      )
     } finally {
       submissionInProgress.current = false
       setIsSubmitting(false)

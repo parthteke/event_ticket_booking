@@ -2,6 +2,7 @@ import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
 import { AuthProvider } from './context/AuthProvider'
 import { AdminRoute, ProtectedRoute } from './components/RouteGuards'
 import { EmptyState } from './components/StateComponents'
+import LoginPage from './pages/LoginPage'
 import RegistrationPage from './pages/RegistrationPage'
 import './App.css'
 
@@ -13,6 +14,7 @@ function HomePage() {
         description="Frontend foundation is ready."
       />
       <Link to="/register">Create an account</Link>
+      <Link to="/login">Log in</Link>
     </main>
   )
 }
@@ -28,12 +30,7 @@ const router = createBrowserRouter([
   },
   {
     path: '/login',
-    element: (
-      <EmptyState
-        title="Login"
-        description="Login is not implemented yet."
-      />
-    ),
+    element: <LoginPage />,
   },
   {
     element: <ProtectedRoute />,
